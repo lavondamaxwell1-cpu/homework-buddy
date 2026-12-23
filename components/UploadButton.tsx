@@ -1,0 +1,236 @@
+"use client";
+
+import { useRef, useState } from "react";
+
+type Doc = { name: string; size: number; text: string };
+
+export default function UploadButton() {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [docs, setDocs] = useState<Doc[]>([]);
+  const [summary, setSummary] = useState("");
+  const [cards, setCards] = useState<{ front: string; back: string }[]>([]);
+  const [cardIndex, setCardIndex] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+  const [quiz, setQuiz] = useState<{ question: string; answer: string }[]>([]);
+  const [quizIndex, setQuizIndex] = useState(0);
+  const [guess, setGuess] = useState("");
+  const [result, setResult] = useState("");
+  const [score, setScore] = useState(0);
+  const [question, setQuestion] = useState("");
+  const [chatLog, setChatLog] = useState<{ q: string; a: string }[]>([]);
+
+  async function onPick(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const text =
+      file.type.startsWith("text") || file.name.endsWith(".md")
+        ? await file.text()
+        : "";
+    setDocs((prev) => [{ name: file.name, size: file.size, text }, ...prev]);
+    e.target.value = "";
+  }
+  function summarize(text: string) {
+    const sentences = text.match(/[^.!?]+[.!?]+/g) || [];
+    setSummary(
+      sentences.slice(0, 5).join(" ").trim() || "No text to summarize yet.",
+    );
+  }
+
+  function makeFlashcards(text: string) {
+    const sentences = (text.match(/[^.!?]+[.!?]+/g) || []).map((s) => s.trim());
+    setCards(
+      sentences.map((s, i) => ({
+        front: `Key point ${i + 1} — tap to reveal`,
+        back: s,
+      })),
+    );
+    setCardIndex(0);
+    setFlipped(false);
+  }
+
+  function makeQuiz(text: string) {
+    const sentences = (text.match(/[^.!?]+[.!?]+/g) || []).map((s) => s.trim());
+    const questions = sentences
+      .map((s) => {
+        const words = s
+          .replace(/[.!?]/g, "")
+          .split(/\s+/)
+          .filter((w) => w.length > 5);
+        if (!words.length) return null;
+        const answer = words[Math.floor(words.length / 2)];
+        return { question: s.replace(answer, "_____"), answer };
+      })
+      .filter(Boolean) as { question: string; answer: string }[];
+    setQuiz(questions);
+    setQuizIndex(0);
+    setGuess("");
+    setResult("");
+    setScore(0);
+  }
+
+  function checkGuess() {
+    const correct =
+      guess.trim().toLowerCase() === quiz[quizIndex].answer.toLowerCase();
+    setResult(
+      correct ? "Correct!" : `Not quite — answer: ${quiz[quizIndex].answer}`,
+    );
+    if (correct) setScore(score + 1);
+  }
+function askQuestion(text: string) {
+  const q = question.trim();
+  if (!q) return;
+  const keywords = q
+    .toLowerCase()
+    .replace(/[?.,!]/g, "")
+    .split(/\s+/)
+    .filter((w) => w.length > 3);
+  const sentences = (text.match(/[^.!?]+[.!?]+/g) || []).map((s) => s.trim());
+  const hits = sentences.filter((s) =>
+    keywords.some((k) => s.toLowerCase().includes(k)),
+  );
+  const answer = hits.length
+    ? hits.slice(0, 3).join(" ")
+    : "I could not find that in your document. Try different words.";
+  setChatLog((prev) => [...prev, { q, a: answer }]);
+  setQuestion("");
+}
+  return (
+    <div className="p-4">
+      <input
+        ref={inputRef}
+        type="file"
+        accept=".pdf,.txt,.md"
+        className="hidden"
+        onChange={onPick}
+      />
+      <button
+        onClick={() => inputRef.current?.click()}
+        className="cursor-pointer rounded bg-blue-500 px-4 py-2 text-white shadow-md transition-colors duration-300 hover:bg-blue-700"
+      >
+        📄 Upload My Notes
+      </button>
+      {docs.length > 0 && (
+        <ul className="mt-4 space-y-2">
+          {docs.map((d, i) => (
+            <li key={i} className="rounded bg-gray-700 p-3 text-white">
+              {d.name} — {(d.size / 1024).toFixed(1)} KB
+              {d.text && (
+                <p className="mt-2 line-clamp-3 text-sm text-gray-300">
+                  {d.text}
+                </p>
+              )}
+              {d.text && (
+                <button
+                  onClick={() => summarize(d.text)}
+                  className="mt-2 rounded bg-violet-600 px-3 py-1 text-sm text-white hover:bg-violet-500"
+                >
+                  📌 Key Points
+                </button>
+              )}
+              {d.text && (
+                <button
+                  onClick={() => makeFlashcards(d.text)}
+                  className="mt-2 rounded bg-green-600 px-3 py-1 text-sm text-white hover:bg-green-500"
+                >
+                  🃏 Flashcards
+                </button>
+              )}
+              {d.text && (
+                <button
+                  onClick={() => makeQuiz(d.text)}
+                  className="mt-2 rounded bg-yellow-600 px-3 py-1 text-sm text-white hover:bg-yellow-500"
+                >
+                  ✏️ Practice Quiz
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {summary && (
+        <div className="mt-4 rounded bg-slate-800 p-4 text-white">
+          <h3 className="font-semibold text-violet-200">Key Points</h3>
+          <p className="mt-2 text-sm text-slate-200">{summary}</p>
+        </div>
+      )}
+      {cards.length > 0 && (
+        <div className="mt-4 rounded bg-slate-800 p-4 text-white">
+          <h3 className="font-semibold text-green-200">Flashcards</h3>
+          <div className="mt-2">
+            <p className="text-lg font-bold">{cards[cardIndex].front}</p>
+            {flipped && (
+              <p className="mt-2 text-sm text-slate-200">
+                {cards[cardIndex].back}
+              </p>
+            )}
+          </div>
+          <div className="mt-4 flex space-x-2">
+            <button
+              onClick={() => setFlipped(!flipped)}
+              className="rounded bg-blue-600 px-3 py-1 text-sm text-white hover:bg-blue-500"
+            >
+              {flipped ? "Hide" : "Reveal"} Answer
+            </button>
+            <button
+              onClick={() => setCardIndex((prev) => (prev + 1) % cards.length)}
+              className="rounded bg-gray-600 px-3 py-1 text-sm text-white hover:bg-gray-500"
+            >
+              Next Card
+            </button>
+          </div>
+        </div>
+      )}
+      {quiz.length > 0 && (
+        <div className="mt-4 rounded bg-slate-800 p-4 text-white">
+          <h3 className="font-semibold text-yellow-200">✏️ Practice Quiz</h3>
+          <div className="mt-2">
+            <p className="text-lg font-bold">{quiz[quizIndex].question}</p>
+            <input
+              type="text"
+              value={guess}
+              onChange={(e) => setGuess(e.target.value)}
+              className="mt-2 rounded bg-slate-600 p-2 text-white w-fullplaceholder:text-slate-400"
+              placeholder="Enter your answer..."
+            />
+            <button
+              onClick={checkGuess}
+              className="mt-2 rounded bg-green-600 px-3 py-1 text-sm text-white hover:bg-green-500"
+            >
+              Submit
+            </button>
+            {result && <p className="mt-2 text-sm text-slate-200">{result}</p>}
+          </div>
+        </div>
+      )}
+
+      {docs[0]?.text && (
+        <div className="mt-4 rounded bg-slate-800 p-4 text-white">
+          <h3 className="font-semibold text-sky-200">💬 Ask Your Notes</h3>
+          <div className="mt-3 space-y-3">
+            {chatLog.map((m, i) => (
+              <div key={i}>
+                <p className="text-sm font-semibold">You: {m.q}</p>
+                <p className="text-sm text-slate-200">Buddy: {m.a}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+            <input
+              value={question}
+              onChange={(e) => setQuestion(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && askQuestion(docs[0].text)}
+              placeholder="Ask about your document"
+              className="flex-1 rounded bg-gray-700 px-3 py-2 text-white"
+            />
+            <button
+              onClick={() => askQuestion(docs[0].text)}
+              className="rounded bg-sky-600 px-3 py-2 text-sm"
+            >
+              Ask
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
