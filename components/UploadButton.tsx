@@ -76,24 +76,24 @@ export default function UploadButton() {
     );
     if (correct) setScore(score + 1);
   }
-function askQuestion(text: string) {
-  const q = question.trim();
-  if (!q) return;
-  const keywords = q
-    .toLowerCase()
-    .replace(/[?.,!]/g, "")
-    .split(/\s+/)
-    .filter((w) => w.length > 3);
-  const sentences = (text.match(/[^.!?]+[.!?]+/g) || []).map((s) => s.trim());
-  const hits = sentences.filter((s) =>
-    keywords.some((k) => s.toLowerCase().includes(k)),
-  );
-  const answer = hits.length
-    ? hits.slice(0, 3).join(" ")
-    : "I could not find that in your document. Try different words.";
-  setChatLog((prev) => [...prev, { q, a: answer }]);
-  setQuestion("");
-}
+  function askQuestion(text: string) {
+    const q = question.trim();
+    if (!q) return;
+    const keywords = q
+      .toLowerCase()
+      .replace(/[?.,!]/g, "")
+      .split(/\s+/)
+      .filter((w) => w.length > 3);
+    const sentences = (text.match(/[^.!?]+[.!?]+/g) || []).map((s) => s.trim());
+    const hits = sentences.filter((s) =>
+      keywords.some((k) => s.toLowerCase().includes(k)),
+    );
+    const answer = hits.length
+      ? hits.slice(0, 3).join(" ")
+      : "I could not find that in your document. Try different words.";
+    setChatLog((prev) => [...prev, { q, a: answer }]);
+    setQuestion("");
+  }
   return (
     <div className="p-4">
       <input
@@ -182,23 +182,42 @@ function askQuestion(text: string) {
       )}
       {quiz.length > 0 && (
         <div className="mt-4 rounded bg-slate-800 p-4 text-white">
-          <h3 className="font-semibold text-yellow-200">✏️ Practice Quiz</h3>
+          <h3 className="font-semibold text-yellow-200">
+            ✏️ Practice Quiz ({quizIndex + 1} of {quiz.length}) — Score: {score}
+          </h3>
           <div className="mt-2">
             <p className="text-lg font-bold">{quiz[quizIndex].question}</p>
             <input
               type="text"
               value={guess}
               onChange={(e) => setGuess(e.target.value)}
-              className="mt-2 rounded bg-slate-600 p-2 text-white w-fullplaceholder:text-slate-400"
+              className="mt-2 w-full rounded bg-slate-600 p-2 text-white placeholder:text-slate-400"
               placeholder="Enter your answer..."
             />
-            <button
-              onClick={checkGuess}
-              className="mt-2 rounded bg-green-600 px-3 py-1 text-sm text-white hover:bg-green-500"
-            >
-              Submit
-            </button>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button
+                onClick={checkGuess}
+                className="rounded bg-green-600 px-3 py-1 text-sm text-white hover:bg-green-500"
+              >
+                Submit
+              </button>
+              <button
+                onClick={() => {
+                  setQuizIndex((prev) => Math.min(quiz.length - 1, prev + 1));
+                  setGuess("");
+                  setResult("");
+                }}
+                className="rounded bg-gray-600 px-3 py-1 text-sm text-white hover:bg-gray-500"
+              >
+                Next Question
+              </button>
+            </div>
             {result && <p className="mt-2 text-sm text-slate-200">{result}</p>}
+            {quizIndex === quiz.length - 1 && result && (
+              <p className="mt-2 font-bold text-yellow-200">
+                🎉 Quiz finished! Score: {score} of {quiz.length}
+              </p>
+            )}
           </div>
         </div>
       )}
