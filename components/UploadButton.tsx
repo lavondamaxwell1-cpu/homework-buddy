@@ -38,12 +38,21 @@ export default function UploadButton() {
 
   function makeFlashcards(text: string) {
     const sentences = (text.match(/[^.!?]+[.!?]+/g) || []).map((s) => s.trim());
-    setCards(
-      sentences.map((s, i) => ({
-        front: `Key point ${i + 1} — tap to reveal`,
-        back: s,
-      })),
-    );
+    const vocabCards: { front: string; back: string }[] = [];
+    for (const s of sentences) {
+      const match = s.match(/^([A-Z][a-zA-Z ]{2,30}?)\s+(?:means|is|are)\s+(.+)$/);
+      if (match) vocabCards.push({ front: match[1].trim(), back: s });
+    }
+    const sentenceCards = sentences
+      .filter((s) => !vocabCards.some((c) => c.back === s))
+      .map((s) => {
+        const words = s.replace(/[.!?]/g, "").split(/\s+/).filter((w) => w.length > 5);
+        if (!words.length) return null;
+        const answer = words[Math.floor(words.length / 2)];
+        return { front: s.replace(answer, "_____"), back: s };
+      })
+      .filter(Boolean) as { front: string; back: string }[];
+    setCards([...vocabCards, ...sentenceCards]);
     setCardIndex(0);
     setFlipped(false);
   }
