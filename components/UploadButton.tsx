@@ -20,13 +20,19 @@ export default function UploadButton() {
   const [chatLog, setChatLog] = useState<{ q: string; a: string }[]>([]);
 
   async function onPick(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const text =
-      file.type.startsWith("text") || file.name.endsWith(".md")
-        ? await file.text()
-        : "";
-    setDocs((prev) => [{ name: file.name, size: file.size, text }, ...prev]);
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    const newDocs = await Promise.all(
+      files.map(async (file) => ({
+        name: file.name,
+        size: file.size,
+        text:
+          file.type.startsWith("text") || file.name.endsWith(".md")
+            ? await file.text()
+            : "",
+      })),
+    );
+    setDocs((prev) => [...newDocs, ...prev]);
     e.target.value = "";
   }
   function summarize(text: string) {
@@ -109,6 +115,7 @@ export default function UploadButton() {
         ref={inputRef}
         type="file"
         accept=".pdf,.txt,.md"
+        multiple
         className="hidden"
         onChange={onPick}
       />
