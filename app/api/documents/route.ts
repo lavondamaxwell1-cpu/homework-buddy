@@ -1,0 +1,43 @@
+import { auth, currentUser } from "@clerk/nextjs/server";
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+
+async function getOrCreateUser() {
+  const { userId } = await auth();
+  if (!userId) return null;
+  const clerkUser = await currentUser();
+  const email = clerkUser?.emailAddresses[0]?.emailAddress ?? "";
+  const name = clerkUser?.fullName ?? null;
+  return prisma.user.upsert({
+    where: { id: userId },
+    update: { email, name },
+    create: { id: userId, email, name },
+  });
+}
+
+export async function GET() {
+  const user = await getOrCreateUser();
+  if (!user)
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const documents = await prisma.document.findMany({
+    where: { userId: user.id },
+    orderBy: { uploadedAt: "desc" },
+  });
+  return NextResponse.json(documents);
+}
+
+export async function POST(req: Request) {
+  const user = await getOrCreateUser();
+  if (!user)
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const body = await req.json();
+  const title = String(body.title || "Untitled notes").slice(0, 200);
+  const content = String(body.content || "");
+  if (!content.trim()) {
+    return NextResponse.json({ error: "No content" }, { status: 400 });
+  }
+  const document = await prisma.document.create({
+    data: { title, content: content.slice(0, 100000), userId: user.id },
+  });
+  return NextResponse.json(document);
+}

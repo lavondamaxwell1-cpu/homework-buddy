@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Doc = { name: string; size: number; text: string };
 
@@ -19,6 +19,25 @@ export default function UploadButton() {
   const [question, setQuestion] = useState("");
   const [chatLog, setChatLog] = useState<{ q: string; a: string }[]>([]);
 
+
+  useEffect(() => {
+    fetch("/api/documents")
+      .then((r) => (r.ok ? r.json() : []))
+      .then((saved) => {
+        if (Array.isArray(saved) && saved.length) {
+          setDocs((prev) => [
+            ...prev,
+            ...saved.map((d: any) => ({
+              name: d.title,
+              size: d.content.length,
+              text: d.content,
+            })),
+          ]);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   async function onPick(e: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files || []);
     if (!files.length) return;
@@ -32,7 +51,16 @@ export default function UploadButton() {
             : "",
       })),
     );
-    setDocs((prev) => [...newDocs, ...prev]);
+    setDocs((prev) => [...newDocs.filter(d=>!prev.some(x=>x.name===d.name&&x.text===d.text)), ...prev]);
+    for (const d of newDocs) {
+      if (d.text) {
+        await fetch("/api/documents", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title: d.name, content: d.text }),
+        });
+      }
+    }
     e.target.value = "";
   }
   function summarize(text: string) {
