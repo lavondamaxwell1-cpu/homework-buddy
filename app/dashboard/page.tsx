@@ -1,8 +1,13 @@
+import { auth } from "@clerk/nextjs/server";
+import { redirect } from "next/navigation";
 import UploadButton from "@/components/UploadButton";
 import DashboardHeader from "@/components/DashboardHeader";
 import Sidebar from "@/components/Sidebar";
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const { userId } = await auth();
+  if (!userId) redirect("/");
+
   return (
     <main className="min-h-screen bg-gradient-to-br from-sky-300 via-violet-300 to-pink-300">
       <DashboardHeader />

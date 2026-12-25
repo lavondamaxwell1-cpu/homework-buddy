@@ -1,8 +1,26 @@
 import Link from "next/link";
+import { SignInButton, SignUpButton, UserButton, Show } from "@clerk/nextjs";
 
 export default function Home() {
   return (
     <main className="min-h-screen overflow-hidden bg-gradient-to-br from-sky-400 via-violet-400 to-pink-400 text-slate-900">
+      <header className="relative mx-auto flex max-w-5xl items-center justify-end gap-3 px-6 pt-6">
+        <Show when="signed-out">
+          <SignInButton mode="modal">
+            <button className="rounded-full bg-white px-5 py-2 font-bold text-violet-700 shadow-lg hover:scale-105">
+              Sign In
+            </button>
+          </SignInButton>
+          <SignUpButton mode="modal">
+            <button className="rounded-full bg-slate-900 px-5 py-2 font-bold text-white shadow-lg hover:scale-105">
+              Parent / Teacher Sign Up
+            </button>
+          </SignUpButton>
+        </Show>
+        <Show when="signed-in">
+          <UserButton />
+        </Show>
+      </header>
       <section className="relative mx-auto flex min-h-screen max-w-5xl flex-col items-center justify-center px-6 py-16 text-center">
         <div className="pointer-events-none absolute -left-10 top-10 h-40 w-40 rounded-full bg-yellow-300/70 blur-2xl" />
         <div className="pointer-events-none absolute -right-10 top-32 h-48 w-48 rounded-full bg-emerald-300/70 blur-2xl" />
