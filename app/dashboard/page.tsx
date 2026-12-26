@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import UploadButton from "@/components/UploadButton";
 import DashboardHeader from "@/components/DashboardHeader";
 import Sidebar from "@/components/Sidebar";
+import MathHelp from "@/components/MathHelp";
 
 export default async function DashboardPage() {
   const { userId } = await auth();
@@ -22,6 +23,7 @@ export default async function DashboardPage() {
             or Ask Your Notes.
           </p>
           <UploadButton />
+          <MathHelp />
         </section>
       </div>
     </main>
