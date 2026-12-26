@@ -27,7 +27,7 @@ export default function UploadButton() {
         if (Array.isArray(saved) && saved.length) {
           setDocs((prev) => [
             ...prev,
-            ...saved.map((d: any) => ({
+            ...saved.map((d: { title: string; content: string }) => ({
               name: d.title,
               size: d.content.length,
               text: d.content,
