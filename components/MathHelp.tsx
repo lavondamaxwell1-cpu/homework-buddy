@@ -59,6 +59,11 @@ export default function MathHelp() {
     setResult(`${a} ${op} ${b} = ${answer()}. Now try a new one yourself!`);
   }
 
+
+  function clearAll() {
+    setA(""); setB(""); setGuess(""); setHint(""); setResult(""); setTried(false);
+  }
+
   return (
     <section className="mt-6 rounded-3xl bg-yellow-100 p-6 shadow-xl ring-2 ring-white">
       <h2 className="text-2xl font-black text-slate-800">➕ Math Help</h2>
@@ -117,6 +122,9 @@ export default function MathHelp() {
           className="rounded-full bg-slate-700 px-5 py-2 font-bold text-white"
         >
           Show Answer
+        </button>
+        <button onClick={clearAll} className="rounded-full bg-red-600 px-5 py-2 font-bold text-white">
+          🗑️ Clear
         </button>
       </div>
       {hint && (

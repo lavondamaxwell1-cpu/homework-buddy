@@ -41,3 +41,18 @@ export async function POST(req: Request) {
   });
   return NextResponse.json(document);
 }
+
+export async function DELETE(req: Request) {
+  const user = await getOrCreateUser();
+  if (!user)
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const { searchParams } = new URL(req.url);
+  const id = searchParams.get("id");
+  const title = searchParams.get("title");
+  if (id) {
+    await prisma.document.deleteMany({ where: { id, userId: user.id } });
+  } else if (title) {
+    await prisma.document.deleteMany({ where: { title, userId: user.id } });
+  }
+  return NextResponse.json({ ok: true });
+}

@@ -63,6 +63,12 @@ export default function UploadButton() {
     }
     e.target.value = "";
   }
+
+  async function deleteDoc(name: string) {
+    await fetch(`/api/documents?title=${encodeURIComponent(name)}`, { method: "DELETE" });
+    setDocs((prev) => prev.filter((d) => d.name !== name));
+  }
+
   function summarize(text: string) {
     const sentences = text.match(/[^.!?]+[.!?]+/g) || [];
     setSummary(
@@ -163,6 +169,12 @@ export default function UploadButton() {
                   {d.text}
                 </p>
               )}
+              <button
+                onClick={() => deleteDoc(d.name)}
+                className="mt-2 ml-2 rounded bg-red-600 px-3 py-1 text-sm text-white hover:bg-red-500"
+              >
+                🗑️ Delete
+              </button>
               {d.text && (
                 <button
                   onClick={() => summarize(d.text)}
