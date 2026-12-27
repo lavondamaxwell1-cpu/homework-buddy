@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { readPdfText } from "@/lib/readPdf";
 
 type Doc = { name: string; size: number; text: string };
 
@@ -46,9 +47,12 @@ export default function UploadButton() {
         name: file.name,
         size: file.size,
         text:
-          file.type.startsWith("text") || file.name.endsWith(".md")
-            ? await file.text()
-            : "",
+          file.type === "application/pdf" ||
+          file.name.toLowerCase().endsWith(".pdf")
+            ? await readPdfText(file)
+            : file.type.startsWith("text") || file.name.endsWith(".md")
+              ? await file.text()
+              : "",
       })),
     );
     setDocs((prev) => [...newDocs.filter(d=>!prev.some(x=>x.name===d.name&&x.text===d.text)), ...prev]);
