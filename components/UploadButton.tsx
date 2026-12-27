@@ -57,7 +57,11 @@ export default function UploadButton() {
         await fetch("/api/documents", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ title: d.name, content: d.text }),
+          body: JSON.stringify({
+            title: d.name,
+            content: d.text,
+            childId: localStorage.getItem("homeworkBuddyChildId"),
+          }),
         });
       }
     }
