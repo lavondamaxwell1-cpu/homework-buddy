@@ -6,11 +6,12 @@ async function getOrCreateUser() {
   const { userId } = await auth();
   if (!userId) return null;
   const user = await currentUser();
-  const email = user?.emailAddresses?.[0]?.emailAddress || "";
+  const email =
+    user?.emailAddresses?.[0]?.emailAddress || `${userId}@homeworkbuddy.local`;
   const name = user?.firstName || null;
   return prisma.user.upsert({
     where: { id: userId },
-    update: { email, name },
+    update: { name },
     create: { id: userId, email, name },
   });
 }
