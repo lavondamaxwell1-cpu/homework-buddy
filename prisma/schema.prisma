@@ -12,6 +12,17 @@ model User {
   email     String     @unique
   name      String?
   documents Document[]
+  children  Child[]
+  createdAt DateTime   @default(now())
+}
+
+model Child {
+  id        String     @id @default(cuid())
+  name      String
+  grade     String
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  documents Document[]
   createdAt DateTime   @default(now())
 }
 
@@ -22,4 +33,6 @@ model Document {
   uploadedAt DateTime @default(now())
   userId     String
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  childId    String?
+  child      Child?   @relation(fields: [childId], references: [id], onDelete: SetNull)
 }

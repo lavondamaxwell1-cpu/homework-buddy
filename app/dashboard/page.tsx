@@ -4,6 +4,7 @@ import UploadButton from "@/components/UploadButton";
 import DashboardHeader from "@/components/DashboardHeader";
 import Sidebar from "@/components/Sidebar";
 import MathHelp from "@/components/MathHelp";
+import ChildProfiles from "@/components/ChildProfiles";
 
 export default async function DashboardPage() {
   const { userId } = await auth();
@@ -22,6 +23,7 @@ export default async function DashboardPage() {
             Upload your notes, then pick Key Points, Flashcards, Practice Quiz,
             or Ask Your Notes.
           </p>
+          <ChildProfiles />
           <UploadButton />
           <MathHelp />
         </section>
