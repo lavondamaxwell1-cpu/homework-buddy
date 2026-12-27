@@ -21,18 +21,7 @@ export default function ChildProfiles({
     load();
   }, []);
 
-  async function add() {
-    if (!name.trim()) return;
-    const r = await fetch("/api/children", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, grade }),
-    });
-    if (r.ok) {
-      setName("");
-      load();
-    }
-  }
+  
 
   async function remove(id: string) {
     await fetch(`/api/children?id=${id}`, { method: "DELETE" });
