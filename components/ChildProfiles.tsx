@@ -47,7 +47,22 @@ export default function ChildProfiles({
     setSelected(id);
     onSelect?.(children.find((c) => c.id === id) || null);
   }
-
+async function add() {
+  if (!name.trim()) {
+    alert("Type child name first");
+    return;
+  }
+  const r = await fetch("/api/children", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, grade }),
+  });
+  if (r.ok) {
+    setName("");
+    load();
+  } else
+    alert("Could not add child. Status " + r.status + " " + (await r.text()));
+}
   const grades = ["K5", "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th"];
 
   return (
