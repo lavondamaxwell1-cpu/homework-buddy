@@ -20,6 +20,7 @@ model Child {
   id        String     @id @default(cuid())
   name      String
   grade     String
+  stars     Int        @default(0)
   userId    String
   user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   documents Document[]

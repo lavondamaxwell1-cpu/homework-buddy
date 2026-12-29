@@ -20,6 +20,7 @@ export default function UploadButton({ child }: { child: Child | null }) {
   const [score, setScore] = useState(0);
   const [question, setQuestion] = useState("");
   const [chatLog, setChatLog] = useState<{ q: string; a: string }[]>([]);
+  const [starClaimed, setStarClaimed] = useState(false);
 
 
   useEffect(() => {
@@ -120,6 +121,7 @@ export default function UploadButton({ child }: { child: Child | null }) {
     setGuess("");
     setResult("");
     setScore(0);
+    setStarClaimed(false);
   }
 
   function checkGuess() {
@@ -275,9 +277,23 @@ export default function UploadButton({ child }: { child: Child | null }) {
             </div>
             {result && <p className="mt-2 text-sm text-slate-200">{result}</p>}
             {quizIndex === quiz.length - 1 && result && (
-              <p className="mt-2 font-bold text-yellow-200">
-                🎉 Quiz finished! Score: {score} of {quiz.length}
-              </p>
+              <div className="mt-2">
+                <p className="font-bold text-yellow-200">
+                  🎉 Quiz finished! Score: {score} of {quiz.length}
+                </p>
+                {child && !starClaimed && (
+                  <button
+                    onClick={async () => {
+                      const r = await fetch(`/api/children?id=${child.id}`, { method: "PATCH" });
+                      if (r.ok) setStarClaimed(true);
+                    }}
+                    className="mt-2 rounded bg-yellow-500 px-4 py-2 font-bold text-slate-900 hover:bg-yellow-400"
+                  >
+                    ⭐ Claim your star, {child.name}!
+                  </button>
+                )}
+                {starClaimed && <p className="mt-2 font-bold text-yellow-200">⭐ Star saved! Refresh to see your stars.</p>}
+              </div>
             )}
           </div>
         </div>

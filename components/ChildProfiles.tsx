@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 
-type Child = { id: string; name: string; grade: string };
+type Child = { id: string; name: string; grade: string; stars?: number; _count?: { documents: number } };
 
 export default function ChildProfiles({
   onSelect,
@@ -88,7 +88,7 @@ async function add() {
             className={`flex items-center gap-2 rounded-full px-3 py-2 ${selected === c.id ? "bg-purple-600 text-white" : "bg-purple-100 text-slate-900"}`}
           >
             <button onClick={() => pick(c.id)} className="font-bold">
-              {c.name} • {c.grade}
+              {c.name} • {c.grade} • ⭐ {c.stars ?? 0}
             </button>
             <button
               onClick={() => remove(c.id)}
@@ -102,6 +102,18 @@ async function add() {
           <p className="text-slate-600">No children yet.</p>
         )}
       </div>
+      {children.length > 0 && (
+        <div className="mt-5 rounded-2xl bg-purple-50 p-4">
+          <h3 className="font-bold text-purple-900">👨‍👩‍👧 Parent View</h3>
+          <ul className="mt-2 space-y-1 text-slate-800">
+            {children.map((c) => (
+              <li key={c.id}>
+                <strong>{c.name}</strong> ({c.grade}) — ⭐ {c.stars ?? 0} stars • {c._count?.documents ?? 0} saved notes
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   );
 }

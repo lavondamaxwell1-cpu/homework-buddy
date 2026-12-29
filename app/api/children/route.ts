@@ -23,6 +23,7 @@ export async function GET() {
   const children = await prisma.child.findMany({
     where: { userId: user.id },
     orderBy: { createdAt: "asc" },
+    include: { _count: { select: { documents: true } } },
   });
   return NextResponse.json(children);
 }
@@ -58,4 +59,21 @@ export async function DELETE(req: Request) {
   if (!id) return NextResponse.json({ error: "id required" }, { status: 400 });
   await prisma.child.deleteMany({ where: { id, userId: user.id } });
   return NextResponse.json({ ok: true });
+}
+
+
+export async function PATCH(req: Request) {
+  const user = await getOrCreateUser();
+  if (!user)
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const { searchParams } = new URL(req.url);
+  const id = searchParams.get("id");
+  if (!id) return NextResponse.json({ error: "id required" }, { status: 400 });
+  const child = await prisma.child.findFirst({ where: { id, userId: user.id } });
+  if (!child) return NextResponse.json({ error: "Child not found" }, { status: 404 });
+  const updated = await prisma.child.update({
+    where: { id },
+    data: { stars: { increment: 1 } },
+  });
+  return NextResponse.json(updated);
 }
