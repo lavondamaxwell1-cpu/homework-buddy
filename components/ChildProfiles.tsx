@@ -32,6 +32,20 @@ export default function ChildProfiles({
     load();
   }
 
+  async function edit(c: Child) {
+    const name = prompt("Child name", c.name);
+    if (!name) return;
+    const grade = prompt("Grade: K5, 1st, 2nd, 3rd, 4th, 5th, 6th, 7th, 8th", c.grade);
+    if (!grade) return;
+    const r = await fetch(`/api/children?id=${c.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, grade }),
+    });
+    if (r.ok) load();
+    else alert("Could not edit child. Status " + r.status);
+  }
+
   function pick(id: string) {
     setSelected(id);
     onSelect?.(children.find((c) => c.id === id) || null);
@@ -89,6 +103,9 @@ async function add() {
           >
             <button onClick={() => pick(c.id)} className="font-bold">
               {c.name} • {c.grade} • ⭐ {c.stars ?? 0}
+            </button>
+            <button onClick={() => edit(c)} aria-label={`Edit ${c.name}`}>
+              ✏️
             </button>
             <button
               onClick={() => remove(c.id)}

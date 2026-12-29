@@ -71,9 +71,12 @@ export async function PATCH(req: Request) {
   if (!id) return NextResponse.json({ error: "id required" }, { status: 400 });
   const child = await prisma.child.findFirst({ where: { id, userId: user.id } });
   if (!child) return NextResponse.json({ error: "Child not found" }, { status: 404 });
+  const body = await req.json().catch(() => ({}));
+  const name = body.name ? String(body.name).trim().slice(0, 60) : null;
+  const grade = body.grade ? String(body.grade).trim().slice(0, 20) : null;
   const updated = await prisma.child.update({
     where: { id },
-    data: { stars: { increment: 1 } },
+    data: name || grade ? { ...(name ? { name } : {}), ...(grade ? { grade } : {}) } : { stars: { increment: 1 } },
   });
   return NextResponse.json(updated);
 }
