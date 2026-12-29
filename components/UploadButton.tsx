@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { readPdfText } from "@/lib/readPdf";
 
 type Doc = { name: string; size: number; text: string };
+type Child = { id: string; name: string; grade: string };
 
-export default function UploadButton() {
+export default function UploadButton({ child }: { child: Child | null }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [docs, setDocs] = useState<Doc[]>([]);
   const [summary, setSummary] = useState("");
@@ -22,22 +23,18 @@ export default function UploadButton() {
 
 
   useEffect(() => {
-    fetch("/api/documents")
+    if (!child) { setDocs([]); return; }
+    fetch(`/api/documents?childId=${child.id}`)
       .then((r) => (r.ok ? r.json() : []))
       .then((saved) => {
-        if (Array.isArray(saved) && saved.length) {
-          setDocs((prev) => [
-            ...prev,
-            ...saved.map((d: { title: string; content: string }) => ({
-              name: d.title,
-              size: d.content.length,
-              text: d.content,
-            })),
-          ]);
-        }
+        setDocs(Array.isArray(saved) ? saved.map((d: { title: string; content: string }) => ({
+          name: d.title,
+          size: d.content.length,
+          text: d.content,
+        })) : []);
       })
-      .catch(() => {});
-  }, []);
+      .catch(() => setDocs([]));
+  }, [child]);
 
   async function onPick(e: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files || []);
@@ -64,7 +61,7 @@ export default function UploadButton() {
           body: JSON.stringify({
             title: d.name,
             content: d.text,
-            childId: localStorage.getItem("homeworkBuddyChildId"),
+            childId: child?.id || null,
           }),
         });
       }

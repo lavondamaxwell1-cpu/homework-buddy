@@ -1,11 +1,10 @@
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
-import UploadButton from "@/components/UploadButton";
 import DashboardHeader from "@/components/DashboardHeader";
 import Sidebar from "@/components/Sidebar";
 import MathHelp from "@/components/MathHelp";
 import SpellingPractice from "@/components/SpellingPractice";
-import ChildProfiles from "@/components/ChildProfiles";
+import StudySection from "@/components/StudySection";
 
 export default async function DashboardPage() {
   const { userId } = await auth();
@@ -24,8 +23,7 @@ export default async function DashboardPage() {
             Upload your notes, then pick Key Points, Flashcards, Practice Quiz,
             or Ask Your Notes.
           </p>
-          <ChildProfiles />
-          <UploadButton />
+          <StudySection />
           <MathHelp />
           <SpellingPractice />
         </section>
